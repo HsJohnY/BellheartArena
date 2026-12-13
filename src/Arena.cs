@@ -320,7 +320,7 @@ namespace BellheartArena
                     GM.lastSceneName = previousRoom;
                     Hero.RegainControl();
                     Logger.LogInfo("Restored | " + result);
-                    OpenMenu();
+                    OpenMenu(true);
                     revealAt = Time.realtimeSinceStartup;
                     return;
                 }

@@ -84,7 +84,7 @@ namespace BellheartArena
             style.normal.textColor = tint;
             GUI.Label(rect, value, style);
         }
-        static bool Over(Rect r) => r.Contains(Event.current.mousePosition);
+        bool Over(Rect r) => mouseHover && r.Contains(Event.current.mousePosition);
         static bool Press(Rect r) => GUI.Button(r, GUIContent.none, GUIStyle.none);
         bool Link(Rect rect, string caption, int size = 17)
         {
@@ -178,13 +178,32 @@ namespace BellheartArena
 
         void DrawHall()
         {
+            float rightFocus = Mathf.SmoothStep(0f, 1f, optionsBlend);
+            float leftFocus = 1f - rightFocus;
+            bool inOptions = focus == PanelFocus.Options;
+
             Paint("hall", new Rect(0, 0, 1180, 660), Color.white);
+            if (leftFocus > .001f)
+            {
+                Paint("glow", new Rect(22, 92, 608, 516), Fade(Pearl, .09f * leftFocus));
+                Paint("glow", new Rect(46, 94, 558, 16), Fade(Bright, .32f * leftFocus));
+            }
+            if (rightFocus > .001f)
+            {
+                Paint("glow", new Rect(612, 86, 566, 528), Fade(Gold, .16f * rightFocus));
+                Paint("glow", new Rect(632, 114, 526, 470), Fade(Bright, .09f * rightFocus));
+                Paint("glow", new Rect(648, 94, 492, 16), Fade(Gold, .46f * rightFocus));
+            }
+
             Text(new Rect(426, 26, 328, 62), "钟 心 试 炼 场", 34, Bright, true);
             Text(new Rect(58, 27, 269, 35), crestTitle, 21, Bright, true);
             Text(new Rect(58, 61, 269, 24), $"已胜 {Wins} / {medals.Length}     四锁 {gildedWins}", 14, Mist);
-            if (Link(new Rect(914, 35, 218, 47), (PadMode ? "B" : "Esc") + "     返回", 18))
+            string backCaption = (PadMode ? "B" : "Esc") + (inOptions ? "   返回列表" : "     返回");
+            if (Link(new Rect(914, 35, 218, 47), backCaption, 18))
             {
-                CloseMenu();
+                UseMouse();
+                if (inOptions) focus = PanelFocus.Roster;
+                else CloseMenu();
                 return;
             }
             int page = index / Rows;
@@ -194,42 +213,93 @@ namespace BellheartArena
                 if (i >= Duel.All.Length) break;
                 var d = Duel.All[i];
                 var row = new Rect(42, 116 + j * 47, 570, 47);
-                if (Press(row)) index = i;
+                if (Press(row)) { UseMouse(); index = i; focus = PanelFocus.Roster; }
                 bool selected = index == i;
-                if (selected || Over(row)) Paint("row", row, selected ? Color.white : Fade(Mist, .37f));
+                if (selected || Over(row))
+                    Paint("row", row, selected ? Fade(Color.white, Mathf.Lerp(.62f, 1f, leftFocus)) : Fade(Mist, .37f));
                 Text(new Rect(67, row.y, 66, 47), Acts[d.Act], 14, selected ? Bright : Mist);
                 Text(new Rect(149, row.y, 282, 47), d.Name, 19, selected ? Bright : Pearl, true, TextAnchor.MiddleLeft);
                 DrawMedal(516, row.center.y, 32, medals[i]);
             }
-            if (Link(new Rect(63, 545, 137, 46), "上一页")) Page(-1);
-            if (Link(new Rect(453, 545, 137, 46), "下一页")) Page(1);
+            if (Link(new Rect(63, 545, 137, 46), "上一页")) { UseMouse(); focus = PanelFocus.Roster; Page(-1); }
+            if (Link(new Rect(453, 545, 137, 46), "下一页")) { UseMouse(); focus = PanelFocus.Roster; Page(1); }
             Text(new Rect(207, 545, 239, 46), $"{page + 1}    /    {(Duel.All.Length + Rows - 1) / Rows}", 19, Bright, true);
-            DrawChoice();
+            if (rightFocus > .001f)
+                Paint("shade", new Rect(22, 102, 603, 496), Fade(Color.white, .56f * rightFocus));
+
+            DrawChoice(rightFocus);
             if (saveWarning != null)
+            {
                 Text(new Rect(142, 602, 896, 40), saveWarning, 15, Gold);
+            }
             else
+            {
                 Paint("scroll", new Rect(468, 603, 244, 39), Fade(Pearl, .8f));
+                DrawFooterHints();
+            }
         }
 
-        void DrawChoice()
+        void DrawFooterHints()
+        {
+            string ok = PadMode ? "A" : "Enter";
+            string back = PadMode ? "B" : "Esc";
+            string navHint, actHint;
+            if (focus == PanelFocus.Roster)
+            {
+                navHint = "↑↓  选敌       ←→  翻页";
+                actHint = $"{ok}  设定挑战       {back}  关闭";
+            }
+            else if (optionRow == OptionRow.Locks)
+            {
+                navHint = "←→  选锁       ↓  开始挑战";
+                actHint = $"{ok}  开关锁       {back}  返回列表";
+            }
+            else
+            {
+                navHint = bindings != Binding.None
+                    ? $"↑  调整锁       {(PadMode ? "Y" : "0")}  解除全部"
+                    : "↑  调整锁";
+                actHint = $"{ok}  开始挑战       {back}  返回列表";
+            }
+            Text(new Rect(136, 603, 322, 39), navHint, 14, Mist, false, TextAnchor.MiddleRight);
+            Text(new Rect(722, 603, 322, 39), actHint, 14, Pearl, false, TextAnchor.MiddleLeft);
+        }
+
+        void DrawChoice(float rightFocus)
         {
             const int x = 643, w = 498, cx = x + w / 2;
+            bool inOptions = focus == PanelFocus.Options;
+            float pulse = .80f + Mathf.Sin(Time.realtimeSinceStartup * 4.2f) * .20f;
             var selected = Duel.All[index];
             var record = medals[index];
-            Text(new Rect(x, 124, w, 51), selected.Name, 27, Pearl, true);
+            Text(new Rect(x, 124, w, 51), selected.Name, 27, Color.Lerp(Pearl, Bright, rightFocus), true);
             DrawMedal(cx, 225, 74, record);
             for (int k = 0; k < 4; k++)
             {
                 float left = 665 + 117 * k;
-                var card = new Rect(left, 294, 103, 133);
                 bool active = Bound(Locks[k]);
-                bool over = Over(card);
-                if (active || over) Icon("glow", card.center.x, card.center.y, 164, Fade(active ? Gold : Mist, .15f));
-                Paint(active ? "bound" : "lock", card, over || active ? Color.white : Fade(Pearl, .83f));
-                Color ink = active ? Bright : over ? Pearl : Mist;
+                bool focused = inOptions && optionRow == OptionRow.Locks && lockCursor == k;
+                var hit = new Rect(left, 294, 103, 133);
+                bool over = Over(hit);
+                float lift = focused ? 4f * rightFocus : 0f;
+                var card = new Rect(left, 294 - lift, 103, 133);
+                if (focused && rightFocus > .01f)
+                    Icon("glow", card.center.x, card.center.y, 198, Fade(active ? Gold : Bright, .38f * pulse * rightFocus));
+                else if (active || over)
+                    Icon("glow", card.center.x, card.center.y, 164, Fade(active ? Gold : Mist, .15f));
+                Paint(active ? "bound" : "lock", card, focused || over || active ? Color.white : Fade(Pearl, .83f));
+                if (focused && rightFocus > .01f)
+                {
+                    var frame = new Rect(card.x - 14f, card.y - 18f, card.width + 28f, card.height + 36f);
+                    Paint("lock_focus", frame, Fade(Color.white, (.84f + .16f * pulse) * rightFocus));
+                }
+                Color ink = active || focused ? Bright : over ? Pearl : Mist;
                 Icon(Symbols[k], card.center.x, card.y + 42, 44, ink);
                 Text(new Rect(left, card.y + 70, 103, 27), Names[k], 18, ink, true);
-                Text(new Rect(left, card.y + 94, 103, 23), PadMode ? PadKeys[k] : (k + 1).ToString(), 15, ink);
+                string hint = focused
+                    ? (PadMode ? (active ? "A  解除" : "A  开启") : (active ? "Enter 解除" : "Enter 开启"))
+                    : (PadMode ? PadKeys[k] : (k + 1).ToString());
+                Text(new Rect(left, card.y + 94, 103, 23), hint, focused && !PadMode ? 13 : 15, focused ? Gold : ink);
                 string detail = k switch
                 {
                     0 => "5 面具",
@@ -237,16 +307,37 @@ namespace BellheartArena
                     2 => "9 格丝",
                     _ => "针伤 5"
                 };
-                Text(new Rect(left - 7, 426, 117, 29), detail, 14, active ? Bright : Mist);
-                if (Press(card)) bindings ^= Locks[k];
+                Text(new Rect(left - 7, 429, 117, 28), detail, 14, active || focused ? Bright : Mist);
+                if (Press(hit)) { UseMouse(); ToggleLock(k); }
             }
             var reset = new Rect(cx - 104, 464, 208, 36);
             if (bindings == Binding.None) Text(reset, "原难度", 17, Pearl, true);
-            else if (Link(reset, $"{(PadMode ? "Y" : "0")}   解除全部")) bindings = Binding.None;
+            else if (Link(reset, $"{(PadMode ? "Y" : "0")}   解除全部"))
+            {
+                UseMouse();
+                focus = PanelFocus.Options;
+                bindings = Binding.None;
+            }
             var start = new Rect(cx - 222, 512, 444, 62);
-            Paint("sash", start, Over(start) ? Color.white : Fade(Pearl, .93f));
-            Text(start, "开始挑战     " + (PadMode ? "A" : "Enter"), 22, Bright, true);
-            if (Press(start)) Challenge();
+            bool startFocused = inOptions && optionRow == OptionRow.Start;
+            bool startOver = Over(start);
+            if (startFocused && rightFocus > .01f)
+                Paint("glow", new Rect(start.x - 42, start.y - 26, start.width + 84, start.height + 52), Fade(Gold, .30f * pulse * rightFocus));
+            else if (startOver)
+                Paint("glow", new Rect(start.x - 24, start.y - 16, start.width + 48, start.height + 32), Fade(Gold, .18f));
+            Paint("sash", start, startFocused || startOver ? Color.white : Fade(Pearl, inOptions ? .78f : .86f));
+            if (startFocused && rightFocus > .01f)
+            {
+                var frame = new Rect(start.x - 29.6f, start.y - 17.85f, start.width + 59.2f, start.height + 35.7f);
+                Paint("sash_focus", frame, Fade(Color.white, (.84f + .16f * pulse) * rightFocus));
+            }
+            string startText = startFocused || startOver
+                ? "开始挑战     " + (PadMode ? "A" : "Enter")
+                : "开始挑战";
+            Text(start, startText, 22, startFocused || startOver ? Bright : Fade(Pearl, .88f), true);
+            if (Press(start)) { UseMouse(); Challenge(); }
+            if (1f - rightFocus > .001f)
+                Paint("shade", new Rect(629, 102, 529, 496), Fade(Color.white, .48f * (1f - rightFocus)));
         }
 
     }

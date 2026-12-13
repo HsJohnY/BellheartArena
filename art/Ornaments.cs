@@ -438,6 +438,78 @@ static class Ornaments
         FadeLine(144, 9, 192, A(Ivory, 171));
         FadeLine(144, 57, 192, A(Ivory, 135));
     }
+    static void LockFocus()
+    {
+        At(14, 18, 1, 1, () =>
+        {
+            using (var outer = PathOf(52, 0, 64, 13, 100, 11, 100, 46, 100, 96, 102, 116, 52, 134,
+                2, 116, 4, 96, 4, 46, 4, 11, 40, 13, 52, 0))
+            using (var halo = new Pen(A(Gold, 118), 4.6f) { LineJoin = LineJoin.Round })
+            using (var rim = new Pen(A(Ivory, 246), 1.65f) { LineJoin = LineJoin.Round })
+            {
+                g.DrawPath(halo, outer);
+                g.DrawPath(rim, outer);
+            }
+            Mirror(52, 0, () =>
+            {
+                Curve(A(Ivory, 210), 1.25f, 47, 25, 53, 36, 53, 50, 49, 60);
+                Curve(A(Gold, 185), 1.0f, 48, 72, 54, 86, 54, 101, 46, 112);
+                Dot(Ivory, 51, 66, 1.6f);
+            });
+            Glow(A(Ivory, 165), 52, -1, 20, 14);
+            Spark(Ivory, 52, -1, 9.5f);
+            Shape(Ivory, 52, -11, 56, -7, 57, -6, 52, -3, 47, -6, 48, -7, 52, -11);
+            Gem(Ivory, 52, 135, 3.0f, 4.4f);
+        });
+    }
+    static void SashFocus()
+    {
+        At(32, 19, 1, 1, () =>
+        {
+            using (var outer = PathOf(2, 33, 33, 21, 18, 3, 94, 3, 181, 3, 215, 1, 240, 1,
+                264, 1, 300, 3, 386, 3, 462, 3, 447, 21, 478, 33, 447, 45, 462, 63, 386, 63,
+                300, 63, 265, 65, 240, 65, 215, 65, 180, 63, 94, 63, 18, 63, 33, 45, 2, 33))
+            using (var halo = new Pen(A(Gold, 132), 5.2f) { LineJoin = LineJoin.Round })
+            using (var rim = new Pen(A(Ivory, 248), 1.65f) { LineJoin = LineJoin.Round })
+            {
+                g.DrawPath(halo, outer);
+                g.DrawPath(rim, outer);
+            }
+            Mirror(240, 33, () =>
+            {
+                Glow(A(Gold, 135), 241, 0, 26, 22);
+                Shape(Ivory, 237, 0, 246, -2, 249, -11, 255, -16, 250, -7, 258, -3, 249, 0,
+                    258, 3, 250, 7, 255, 16, 249, 11, 246, 2, 237, 0);
+                Curve(A(Ivory, 215), 1.1f, 215, -26, 232, -26, 244, -22, 251, -12);
+                Curve(A(Ivory, 215), 1.1f, 215, 26, 232, 26, 244, 22, 251, 12);
+                Spark(Ivory, 241, 0, 7.5f);
+            });
+            FadeLine(116, -2, 248, A(Ivory, 195), 1.1f);
+            FadeLine(116, 67, 248, A(Ivory, 195), 1.1f);
+            Gem(Ivory, 240, -1, 5.2f, 2.5f);
+            Gem(Ivory, 240, 67, 5.2f, 2.5f);
+        });
+    }
+    static void Shade()
+    {
+        using (var bmp = new Bitmap(128, 128, PixelFormat.Format32bppArgb))
+        {
+            const float margin = 9f;
+            for (int y = 0; y < 128; y++)
+            {
+                float dy = Math.Min(y, 127 - y) / margin;
+                float vy = dy >= 1f ? 1f : dy * dy * (3f - 2f * dy);
+                for (int x = 0; x < 128; x++)
+                {
+                    float dx = Math.Min(x, 127 - x) / margin;
+                    float vx = dx >= 1f ? 1f : dx * dx * (3f - 2f * dx);
+                    int a = (int)Math.Round(255f * vx * vy);
+                    bmp.SetPixel(x, y, Color.FromArgb(a, 5, 9, 18));
+                }
+            }
+            bmp.Save(Path.Combine(folder, "shade.png"), ImageFormat.Png);
+        }
+    }
     static void Scroll()
     {
         Mirror(160, 26, () =>
@@ -471,8 +543,11 @@ static class Ornaments
         Sheet("sun", 160, 160, 2, Sun);
         Sheet("lock", 104, 134, 3, () => LockFrame(false));
         Sheet("bound", 104, 134, 3, () => LockFrame(true));
+        Sheet("lock_focus", 132, 170, 3, LockFocus);
         Sheet("row", 570, 48, 2, Row);
         Sheet("sash", 480, 66, 2, Sash);
+        Sheet("sash_focus", 544, 104, 2, SashFocus);
+        Shade();
         Sheet("scroll", 320, 52, 2, Scroll);
         Sheet("plaque", 360, 100, 2, Plaque);
         Sheet("glow", 160, 160, 2, () => Glow(W, 80, 80, 78, 78));

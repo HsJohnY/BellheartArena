@@ -22,18 +22,18 @@ To update or uninstall, exit the game and replace or remove that DLL. The unlock
 
 1. After restoring Bellhart, visit the Wishwall to the left of the bench. Choose the bell icon labelled **余响之约** and donate **one Rosary**. This saves the payment and unlocks the arena once per save, across all crests.
 2. Stand by the bench or sit down and press **F8** or **L3 + R3**. Close inventory and pause screens first. If you just sat down, the menu opens once the bench finishes saving.
-3. Select an opponent. Leave all four bindings off for a normal attempt or toggle any combination. Choose **开始挑战** to begin.
-4. After victory or defeat, the game fades back to the bench and reopens the same selection. Press **Enter** to retry. **F8** during a fight ends the attempt early. In the menu, press **Esc** to return to town.
+3. Choose an opponent on the left, then press **Enter** or **A** to focus the right-hand setup panel (the left panel dims and the right panel lights up). Move left/right across the four bindings and press **Enter** / **A** to toggle them (or use mouse/shortcuts), then move down to **开始挑战** and press **Enter** / **A** to begin. Press **Esc** / **B** on the right panel to return to the opponent list.
+4. After victory or defeat, the game fades back to the bench and reopens the menu focused on **开始挑战** with the same opponent and bindings. Press **Enter** / **A** to retry immediately, press **Up** to adjust bindings, or press **Esc** / **B** to return to the opponent list. **F8** or **L3 + R3** during a fight ends the attempt early.
 
 | Action | Keyboard and mouse | Controller (Xbox layout) |
 | --- | --- | --- |
-| Open the menu or end an attempt | F8 | L3 + R3 |
-| Choose a fight | Up / Down or click | D-pad or left stick up / down |
-| Turn the page | Left / Right or scroll | D-pad or left stick left / right |
-| Toggle bindings | 1 / 2 / 3 / 4 or click | LB / LT / RT / RB |
-| Clear bindings | 0 | Y |
-| Start | Enter | A |
-| Close the menu | Esc or F8 | B |
+| Open/close the menu or end an attempt | F8 | L3 + R3 |
+| Choose a fight / turn page (left panel) | Up / Down, Left / Right, scroll, or click | D-pad or left stick |
+| Confirm opponent into setup panel | Enter / Space | A |
+| Select & toggle bindings (right panel) | Left / Right + Enter / Space, 1–4, or click | D-pad / left stick + A, or LB / LT / RT / RB |
+| Clear bindings (right panel) | 0 or click | Y |
+| Start challenge (right panel) | Down to **开始挑战** + Enter / Space, or click | Down to **开始挑战** + A |
+| Back to list / close menu | Esc (right -> left, left -> close) | B (right -> left, left -> close) |
 
 ## Bindings and marks
 
