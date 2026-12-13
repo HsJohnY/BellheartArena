@@ -130,9 +130,10 @@ namespace BellheartArena
         {
             if (!bodyFont || !titleFont || type == null)
             {
-                bodyFont = Font.CreateDynamicFontFromOSFont(new[] { "Noto Sans SC", "Microsoft YaHei UI", "Microsoft YaHei", "SimHei", "Arial" }, 18);
-                // 本机 Unity TextCore 无法渲染 Windows 的 Noto Serif SC 可变字体。
-                titleFont = Font.CreateDynamicFontFromOSFont(new[] { "SimSun", "Microsoft YaHei UI", "Noto Sans SC" }, 24);
+                // Unity TextCore 无法渲染 Windows 自带的 Noto Sans/Serif SC 可变字体（*-VF.ttf），
+                // 失败时会残留上一次绘制的文本网格。优先使用静态中文字体。
+                bodyFont = Font.CreateDynamicFontFromOSFont(new[] { "Microsoft YaHei UI", "Microsoft YaHei", "SimHei", "SimSun", "Noto Sans CJK SC", "Arial" }, 18);
+                titleFont = Font.CreateDynamicFontFromOSFont(new[] { "SimSun", "Microsoft YaHei UI", "Microsoft YaHei", "SimHei", "Noto Sans CJK SC" }, 24);
                 bodyFont.hideFlags = titleFont.hideFlags = HideFlags.HideAndDontSave;
                 type = new GUIStyle(GUI.skin.label) { font = bodyFont, wordWrap = false, richText = false, padding = new RectOffset() };
                 heading = new GUIStyle(type) { font = titleFont };
