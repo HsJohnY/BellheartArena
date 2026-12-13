@@ -62,7 +62,11 @@ if ($Combat) {
             }
         }
     }
-    $progress = Get-Content -LiteralPath "$Log.progress.json" -Raw -Encoding UTF8 | ConvertFrom-Json -AsHashtable
+    # 空场时没有胜利文件，仍要报告上面的入场错误。
+    $progress = @{}
+    if (Test-Path -LiteralPath "$Log.progress.json") {
+        $progress = Get-Content -LiteralPath "$Log.progress.json" -Raw -Encoding UTF8 | ConvertFrom-Json -AsHashtable
+    }
     $page = $progress['5/Hunter']
     $mask = if ($AllLocks) { 32768 } else { 1 }
     if ($progress.Count -ne 1 -or $page.Count -ne $Duels.Count -or @($page.Values | Where-Object { $_ -ne $mask }).Count) {

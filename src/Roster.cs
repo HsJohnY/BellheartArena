@@ -79,6 +79,8 @@ namespace BellheartArena
             new(1, "蕾丝 · 深坞", "Bone_East_12", 84, 10, "Lace Boss1",
                 p =>
                 {
+                    // 深坞还会在到过圣堡或在另一条路线遇见蕾丝后关闭整个 Boss Scene。
+                    p.visitedCitadel = p.encounteredLace1Grotto = false;
                     p.defeatedLace1 = p.laceLeftDocks = false;
                     p.encounteredLace1 = true;
                 },

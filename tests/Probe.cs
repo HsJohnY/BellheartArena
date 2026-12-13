@@ -305,6 +305,7 @@ namespace BellheartArena
                 p.permadeathMode = PermadeathModes.On;
                 p.blackThreadWorld = p.act3_wokeUp = p.act3_enclaveWakeSceneCompleted = true;
                 p.defeatedMossMother = p.defeatedLace1 = p.defeatedSongGolem = p.defeatedBellBeast = true;
+                p.visitedCitadel = p.encounteredLace1Grotto = true;
                 p.defeatedTrobbio = p.defeatedTormentedTrobbio = p.defeatedVampireGnatBoss = p.defeatedBoneFlyerGiantGolemScene = true;
                 p.defeatedLastJudge = p.defeatedLaceTower = p.defeatedAntQueen = p.defeatedCoralKing = p.defeatedFlowerQueen = true;
                 p.hasSilkBomb = p.laceLeftDocks = p.bellShrineBellhart = p.defeatedFirstWeaver = p.garmondInEnclave = true;
@@ -503,7 +504,6 @@ namespace BellheartArena
                 (float x, float y) = i switch
                 {
                     1 => (94, 4),
-                    2 => (93, 8),
                     6 => (250, 8),
                     8 => (48, 9),
                     11 => (36, 25),
@@ -531,7 +531,14 @@ namespace BellheartArena
                     _ => (0, 0)
                 };
                 if (x > 0 && Hero.CanInput()) Hero.transform.position = new Vector3(x, y, 0);
+                if (i == 2 && Hero.CanInput()) yield return Hero.MoveToPositionX(93f, null);
                 yield return new WaitForSecondsRealtime(.65f);
+                if (i == 2)
+                {
+                    var lace = GameObject.Find(d.Target);
+                    Report($"docks hero={Hero.transform.position} active={(bool)lace} state={State(lace?.LocateMyFSM("Control"))} citadel={GM.playerData.visitedCitadel} grotto={GM.playerData.encounteredLace1Grotto}");
+                    if (!lace) Report($"entry failed #{i} {d.Target} inactive");
+                }
                 var region = GameObject.Find("Challenge Region")?.LocateMyFSM("Challenge");
                 if (region && region.ActiveStateName == "In Region") region.SendEvent("INTERACT");
                 if (i == 18) FSMUtility.SendEventToGameObject(GameObject.Find("Kitchen Pipe Gong"), "GONG HIT");
