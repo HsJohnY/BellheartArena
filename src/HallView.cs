@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
+using UnityEngine.TextCore.LowLevel;
 using Binding = BossSequenceController.ChallengeBindings;
 
 namespace BellheartArena
@@ -18,7 +19,6 @@ namespace BellheartArena
         static readonly string[] Symbols = { "life", "charm", "silk", "needle" };
         readonly Dictionary<string, Texture2D> art = new Dictionary<string, Texture2D>();
         GUIStyle type, heading;
-        Font bodyFont, titleFont;
         int Wins, gildedWins;
         int LockCount
         {
@@ -126,16 +126,28 @@ namespace BellheartArena
             GUI.depth = depth;
         }
 
+        // 用 IMGUI 创建字体图集时的参数验证系统字体。加载失败时 Unity 可能重绘上一条文本。
+        static Font FindFont(int size, params string[] families)
+        {
+            foreach (string family in families)
+            {
+                if (FontEngine.LoadFontFace(family, "Regular", 90) != FontEngineError.Success ||
+                    !FontEngine.TryGetGlyphIndex('胜', out _)) continue;
+                var font = Font.CreateDynamicFontFromOSFont(family, size);
+                font.hideFlags = HideFlags.HideAndDontSave;
+                return font;
+            }
+            return null;
+        }
+
         void DrawInterface()
         {
-            if (!bodyFont || !titleFont || type == null)
+            if (type == null)
             {
-                bodyFont = Font.CreateDynamicFontFromOSFont(new[] { "Noto Sans SC", "Microsoft YaHei UI", "Microsoft YaHei", "SimHei", "Arial" }, 18);
-                // 本机 Unity TextCore 无法渲染 Windows 的 Noto Serif SC 可变字体。
-                titleFont = Font.CreateDynamicFontFromOSFont(new[] { "SimSun", "Microsoft YaHei UI", "Noto Sans SC" }, 24);
-                bodyFont.hideFlags = titleFont.hideFlags = HideFlags.HideAndDontSave;
-                type = new GUIStyle(GUI.skin.label) { font = bodyFont, wordWrap = false, richText = false, padding = new RectOffset() };
-                heading = new GUIStyle(type) { font = titleFont };
+                var titleFont = FindFont(24, "SimSun");
+                var bodyFont = FindFont(18, "Noto Sans SC", "Microsoft YaHei UI", "Microsoft YaHei", "SimHei", "Noto Sans CJK SC", "Source Han Sans SC");
+                type = new GUIStyle(GUI.skin.label) { font = bodyFont ?? titleFont, wordWrap = false, richText = false, padding = new RectOffset() };
+                heading = new GUIStyle(type) { font = titleFont ?? bodyFont };
             }
             var matrix = GUI.matrix;
             var old = GUI.color;

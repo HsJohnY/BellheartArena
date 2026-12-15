@@ -386,6 +386,22 @@ namespace BellheartArena
                     ScreenCapture.CaptureScreenshot(Application.consoleLogPath + ".png");
                     yield return new WaitForSecondsRealtime(.5f);
                 }
+                if (i == 38 && args.Contains("-capture"))
+                {
+                    // 第五页赛斯。模拟首选字体缺失、缺中文字形及系统可枚举但 TextCore 无法加载的情况。
+                    var normal = type.font;
+                    var fallback = FindFont(18, "Bellheart Missing Font", "Arial", "Noto Serif SC",
+                        "Microsoft YaHei UI", normal ? normal.name : "SimSun");
+                    Report($"fonts body={normal?.name} title={heading.font?.name} fallback={fallback?.name}");
+                    if (!normal || !heading.font || !fallback || fallback.name is "Arial" or "Bellheart Missing Font")
+                        Report("menu fonts failed");
+                    type.font = fallback;
+                    yield return new WaitForSecondsRealtime(.3f);
+                    ScreenCapture.CaptureScreenshot(Application.consoleLogPath + "-fallback.png");
+                    yield return new WaitForSecondsRealtime(.5f);
+                    type.font = normal;
+                    Destroy(fallback);
+                }
                 Challenge();
                 while (phase != Phase.Fighting) yield return null;
                 if (matrix || marks) ReportLoadout("trial-kit", p);
@@ -469,9 +485,9 @@ namespace BellheartArena
                 if (!menu || Time.timeScale != 0) Report($"menu failed #{i} menu={menu} time={Time.timeScale}");
                 if (args.Contains("-effects"))
                     Report($"effects #{i} blue={p.healthBlue} life={Hero.IsInLifebloodState} maggot={Hero.cState.isMaggoted} quick={Hero.IsUsingQuickening} nail={Element.GetValue(Hero.NailImbuement)}");
-                if (args.Contains("-capture") && i == 0)
+                if (args.Contains("-capture") && i is 0 or 38)
                 {
-                    string suffix = marks ? $"-mark-{(int)bindings}" : crestTest ? "-" + p.CurrentCrestID : "-return";
+                    string suffix = i == 38 ? "-38-return" : marks ? $"-mark-{(int)bindings}" : crestTest ? "-" + p.CurrentCrestID : "-return";
                     ScreenCapture.CaptureScreenshot(Application.consoleLogPath + suffix + ".png");
                     yield return new WaitForSecondsRealtime(.35f);
                 }

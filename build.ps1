@@ -19,7 +19,7 @@ $sdk = (dotnet --list-sdks | Select-Object -Last 1)
 if ($sdk -notmatch '^(\S+) \[(.+)\]') { throw '需要 .NET SDK' }
 $csc = Join-Path $Matches[2] "$($Matches[1])\Roslyn\bincore\csc.dll"
 $libs = 'mscorlib','netstandard','System','System.Core','Assembly-CSharp','Assembly-CSharp-firstpass','Newtonsoft.Json','UnityEngine','UnityEngine.CoreModule','UnityEngine.Physics2DModule','UnityEngine.IMGUIModule','UnityEngine.InputLegacyModule','UnityEngine.TextRenderingModule','UnityEngine.UIModule','UnityEngine.AudioModule','UnityEngine.UI','Unity.Addressables','Unity.ResourceManager','PlayMaker','UnityEngine.ScreenCaptureModule','UnityEngine.ImageConversionModule','TeamCherry.Localization','TeamCherry.SharedUtils'
-$libs += 'TeamCherry.TK2D'
+$libs += 'TeamCherry.TK2D','UnityEngine.TextCoreFontEngineModule'
 $refs = $libs | ForEach-Object { "/r:$managed\$_.dll" }
 $files = @((Get-ChildItem "$PSScriptRoot\src\*.cs").FullName)
 if ($Probe) { $files += @((Get-ChildItem "$PSScriptRoot\tests\*.cs").FullName); $refs += '/define:ARENA_PROBE' }

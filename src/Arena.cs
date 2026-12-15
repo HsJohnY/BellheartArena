@@ -16,7 +16,7 @@ namespace BellheartArena
     [BepInPlugin(Id, "Bellheart Arena", PluginVersion)]
     internal sealed partial class Arena : BaseUnityPlugin
     {
-        internal const string PluginVersion = "1.2.1";
+        internal const string PluginVersion = "1.2.2";
         const string Id = "local.silksong.bellheartarena";
         const string Home = "Belltown", Door = "door_BellheartArena";
         static Arena self;
