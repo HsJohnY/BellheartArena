@@ -16,7 +16,7 @@ namespace BellheartArena
     [BepInPlugin(Id, "Bellheart Arena", PluginVersion)]
     internal sealed partial class Arena : BaseUnityPlugin
     {
-        internal const string PluginVersion = "1.2.2";
+        internal const string PluginVersion = "1.2.3";
         const string Id = "local.silksong.bellheartarena";
         const string Home = "Belltown", Door = "door_BellheartArena";
         static Arena self;
@@ -184,6 +184,8 @@ namespace BellheartArena
         void SwitchData()
         {
             GM.NextSceneWillActivate -= SwitchData;
+            var p = GM.playerData;
+            int health = p.health, maxHealth = p.CurrentMaxHealth;
             if (phase == Phase.Returning)
             {
                 GM.QueuedBlueHealth = 0;
@@ -192,7 +194,7 @@ namespace BellheartArena
             }
             else
             {
-                foreach (var f in Fields) f.SetValue(GM.playerData, f.GetValue(trial));
+                foreach (var f in Fields) f.SetValue(p, f.GetValue(trial));
                 GM.sceneData = SceneData.instance = new SceneData();
                 trial = null;
                 trialActive = true;
@@ -203,6 +205,15 @@ namespace BellheartArena
                 FillForTrial();
                 Hero.SetDamageMode(0);
             }
+            // 护符锁的装备事件已刷新整排面具。单独改变上限时也要通知面具边框就绪。
+            if (maxHealth != p.CurrentMaxHealth && !Bound(BossSequenceController.ChallengeBindings.Charms))
+            {
+                EventRegister.SendEvent(EventRegisterEvents.CharmIndicatorCheck);
+                EventRegister.SendEvent(EventRegisterEvents.HudFrameChanged);
+            }
+            // 空面具不响应 HealthUpdate。趁转场还未暂停，按增减方向通知原版显示。
+            else if (health != p.health)
+                EventRegister.SendEvent(p.health > health ? EventRegisterEvents.HeroHealed : EventRegisterEvents.HealthUpdate);
         }
 
         static void FillForTrial()

@@ -287,6 +287,13 @@ namespace BellheartArena
                 yield break;
             }
             yield return StandUp(p);
+            if (args.Contains("-effects"))
+            {
+                // 读档时最后一格面具的出现动画会清掉蓝血，等原版初始化完成再设置测试状态。
+                var blueControl = GameCameras.instance.hudCanvasSlideOut.GetComponentsInChildren<PlayMakerFSM>()
+                    .First(f => f.FsmName == "Blue Health Control");
+                while (State(blueControl) != "Idle") yield return null;
+            }
             if (args.Contains("-capture"))
             {
                 Report("CJK fonts " + string.Join(", ", Font.GetOSInstalledFontNames().Where(n => n.Contains("Noto") || n.Contains("YaHei") || n.Contains("SimSun") || n.Contains("宋体"))));
@@ -306,6 +313,7 @@ namespace BellheartArena
                 p.blackThreadWorld = p.act3_wokeUp = p.act3_enclaveWakeSceneCompleted = true;
                 p.defeatedMossMother = p.defeatedLace1 = p.defeatedSongGolem = p.defeatedBellBeast = true;
                 p.visitedCitadel = p.encounteredLace1Grotto = true;
+                p.UnlockedMelodyLift = p.MelodyLiftCanReturn = p.laceTowerDoorOpened = true;
                 p.defeatedTrobbio = p.defeatedTormentedTrobbio = p.defeatedVampireGnatBoss = p.defeatedBoneFlyerGiantGolemScene = true;
                 p.defeatedLastJudge = p.defeatedLaceTower = p.defeatedAntQueen = p.defeatedCoralKing = p.defeatedFlowerQueen = true;
                 p.hasSilkBomb = p.laceLeftDocks = p.bellShrineBellhart = p.defeatedFirstWeaver = p.garmondInEnclave = true;
@@ -319,6 +327,11 @@ namespace BellheartArena
                 p.defeatedZapCoreEnemy = p.defeatedCogworkDancers = p.defeatedCloverDancers = p.defeatedSplinterQueen = true;
                 p.defeatedWispPyreEffigy = p.UnlockedFastTravelTeleport = p.defeatedAntTrapper = p.garmondBlackThreadDefeated = true;
                 p.defeatedWhiteCloverstag = p.defeatedBayGull = p.defeatedBlueAngel = true;
+            }
+            if (args.Contains("-recovery"))
+            {
+                yield return CheckRecovery(p);
+                yield break;
             }
             if (args.Contains("-check-controls"))
             {
@@ -554,6 +567,15 @@ namespace BellheartArena
                     var lace = GameObject.Find(d.Target);
                     Report($"docks hero={Hero.transform.position} active={(bool)lace} state={State(lace?.LocateMyFSM("Control"))} citadel={GM.playerData.visitedCitadel} grotto={GM.playerData.encounteredLace1Grotto}");
                     if (!lace) Report($"entry failed #{i} {d.Target} inactive");
+                }
+                if (i == 30)
+                {
+                    // 待机中的蕾丝也能被模拟攻击打死。先让她主动击中站在入口的测试角色。
+                    var lift = GameObject.Find("door_cutsceneEndLaceTower")?.LocateMyFSM("Travel Control");
+                    var lace = GameObject.Find(d.Target)?.LocateMyFSM("Control");
+                    while (lace && hits == 0 && phase == Phase.Fighting && Time.realtimeSinceStartup < until) yield return null;
+                    Report($"cradle lift={State(lift)} return={GM.playerData.MelodyLiftCanReturn} lace={State(lace)} hits={hits}");
+                    if (!lace || hits == 0 || State(lift) == "Lift Active") Report($"entry failed #{i} lift={State(lift)} lace={State(lace)}");
                 }
                 var region = GameObject.Find("Challenge Region")?.LocateMyFSM("Challenge");
                 if (region && region.ActiveStateName == "In Region") region.SendEvent("INTERACT");

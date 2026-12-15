@@ -255,6 +255,8 @@ namespace BellheartArena
             new(2, "蕾丝 · 摇篮", "Song_Tower_01", 65, 103, "Lace Boss2 New",
                 p =>
                 {
+                    // 已可返程的升降机会直接开放交互，跳过重战开场，蕾丝会一直等待开战。
+                    p.MelodyLiftCanReturn = false;
                     p.defeatedLaceTower = p.laceTowerDoorOpened = p.laceCorpseAddedEffects = false;
                     p.laceCorpsePosX = 0;
                     p.encounteredLaceTower = true;

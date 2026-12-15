@@ -11,6 +11,7 @@ param(
     [switch]$Controls,
     [switch]$Profiles,
     [switch]$Bench,
+    [switch]$Recovery,
     [switch]$Board,
     [switch]$FullBoard,
     [switch]$EmptyBoard,
@@ -34,6 +35,7 @@ if ($Crests -and ($AllLocks -or $Medals -or $Matrix)) { throw 'Crests 使用固�
 if ($Controls -and ($Combat -or $Matrix -or $AllLocks -or $Medals -or $Crests -or $Effects)) { throw 'Controls 只用于手动操作验证' }
 if ($FullBoard -and $EmptyBoard) { throw 'FullBoard 与 EmptyBoard 不能同时选用' }
 if ($FullBoard -or $EmptyBoard) { $Board = $true }
+if ($Recovery -and ($Board -or $Bench -or $Controls -or $Profiles -or $Combat -or $Matrix -or $AllLocks -or $Medals -or $Crests -or $Effects)) { throw 'Recovery 使用固定的重试顺序和锁组合' }
 if ($Board -and ($Controls -or $Combat -or $Matrix -or $AllLocks -or $Medals -or $Crests -or $Effects)) { throw 'Board 单独测试钟心镇愿望板' }
 
 $log = Join-Path $root "test-bin\unity-$(Get-Date -Format 'yyyyMMdd-HHmmss').log"
@@ -50,6 +52,7 @@ if ($TraceSilk) { $options += '-trace-silk' }
 if ($TraceEnding) { $options += '-trace-ending' }
 if ($Profiles) { $options += '-profiles'; $Capture = $true }
 if ($Bench) { $options += '-bench'; $options += '-trace-ending' }
+if ($Recovery) { $options += '-recovery' }
 if ($Matrix) { $options += '-matrix' }
 if ($Medals) { $options += '-medals'; $Combat = $true }
 if ($Crests) { $options += '-crests'; $Combat = $true }
@@ -79,6 +82,16 @@ try {
         $lines = Get-Content -LiteralPath "$log.checks" -Encoding UTF8
         if ($lines -notcontains 'profiles count=4' -or !(Test-Path -LiteralPath "$log-slots.png")) { throw '未能读取四个选档栏位' }
         $lines -match '^profiles '
+    } elseif ($Recovery) {
+        $lines = Get-Content -LiteralPath "$log.checks" -Encoding UTF8
+        $lines -match '^recovery '
+        if ($lines[-1] -ne 'DONE' -or $lines -match 'failed' -or
+            @($lines -match '^snapshot #2 player=True scene=True$').Count -ne 5 -or
+            @($lines -match '^recovery bind').Count -ne 4 -or
+            (Test-Path -LiteralPath "$log.progress.json") -or (Select-String -LiteralPath $log 'Exception:' -Quiet)) {
+            throw '重试和缚丝验证失败'
+        }
+        Write-Output '通过连续五场进出、生命上限、面具显示及四次缚丝验证。'
     } elseif ($Bench) {
         $lines = Get-Content -LiteralPath "$log.checks" -Encoding UTF8
         foreach ($check in '^seated open=True sitting=True t=0', '^seated cancel=True sitting=True', '^standing atBench=False busy=False input=True nail=21$', '^damage off=5,9,13,17,21 lock=5,5,5,5,5$', '^seated fight level=0 nail=5 hp=5 silk=9 input=True$', '^snapshot #1 player=True scene=True$', '^fallen hero hidden=True', '^seated home result=挑战失败 menu=True standing=True restored=True visible=True', '^seated done input=True prompt=True$') {
