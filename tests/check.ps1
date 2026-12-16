@@ -92,6 +92,9 @@ if ($Combat) {
     if ($Duels -contains 23 -and !($lines -match '^strike #23 Conductor Boss .*boss=Boss Phase 1$')) {
         $issues.Add('失缚怨魂首个目标应为首领本体')
     }
+    if ($Duels -contains 14 -and @($lines -match '^foremen slasher=True thrower=True$').Count -ne $Repeat) {
+        $issues.Add('监工兄弟应在每次重战中先后出场并可被攻击')
+    }
     if ($Duels -contains 19 -and (@($lines -match '^dancer #19 .*shared=Dancer Death phase=3$').Count -lt $Repeat -or
         @($lines -match '^dancer #19 .*shared=Dancer Death phase=4$').Count -lt $Repeat)) {
         $issues.Add('机枢舞者应完成两名舞者各自的死亡阶段')

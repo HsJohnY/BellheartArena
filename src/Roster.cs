@@ -156,7 +156,8 @@ namespace BellheartArena
                     p.wokeLiftWeaver = false;
                     p.defeatedMossMother = true;
                 }),
-            new(2, "监工兄弟 · 西格尼斯与格隆", "Dock_09", 12, 11, "Dock Guard",
+            // 重战时左侧闸门已经关闭。落在门内的固定地面，避开活动地板与先出场的监工。
+            new(2, "监工兄弟 · 西格尼斯与格隆", "Dock_09", 27.5f, 9, "Dock Guard",
                 p =>
                 {
                     p.defeatedDockForemen = false;

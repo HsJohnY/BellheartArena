@@ -16,7 +16,7 @@ namespace BellheartArena
     [BepInPlugin(Id, "Bellheart Arena", PluginVersion)]
     internal sealed partial class Arena : BaseUnityPlugin
     {
-        internal const string PluginVersion = "1.2.3";
+        internal const string PluginVersion = "1.2.4";
         const string Id = "local.silksong.bellheartarena";
         const string Home = "Belltown", Door = "door_BellheartArena";
         static Arena self;
@@ -290,8 +290,9 @@ namespace BellheartArena
                 go.transform.position = home ? self.homePoint : self.duel.Point;
                 var t = go.AddComponent<TransitionPoint>();
                 t.isADoor = t.dontWalkOutOfDoor = t.nonHazardGate = true;
-                t.alwaysEnterRight = !home || self.facing;
-                t.alwaysEnterLeft = home && !self.facing;
+                // 监工兄弟的落点在第一位监工右边，入场时面向他。
+                t.alwaysEnterRight = home ? self.facing : self.duel.Room != "Dock_09";
+                t.alwaysEnterLeft = !t.alwaysEnterRight;
                 self.gate = t;
             }
             __result = self.gate;

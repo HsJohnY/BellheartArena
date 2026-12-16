@@ -424,6 +424,20 @@ namespace BellheartArena
                     if (CrestCounters() != "0/False/False/False/0/0") Report($"trial #{i} retained counters {CrestCounters()}");
                 }
                 Report($"arrival #{i} {Hero.transform.position} hp={p.health} silk={p.silk} input={Hero.CanInput()} grounded={Hero.cState.onGround}");
+                if (i == 14)
+                {
+                    // 从实际落点验证，测试中不能把角色越过闸门搬进场内。
+                    var floor = GameObject.Find("Floor Collider")?.GetComponent<BoxCollider2D>();
+                    float x = Hero.transform.position.x;
+                    bool inside = floor && x > floor.bounds.min.x && x < floor.bounds.max.x;
+                    Report($"foremen floor={inside} grounded={Hero.cState.onGround} left={!Hero.cState.facingRight}");
+                    if (!inside || !Hero.cState.onGround || Hero.cState.facingRight) Report($"entry failed #{i} landing");
+                    if (args.Contains("-capture"))
+                    {
+                        yield return new WaitForSecondsRealtime(.65f);
+                        ScreenCapture.CaptureScreenshot(Application.consoleLogPath + "-foremen.png");
+                    }
+                }
                 if (args.Contains("-effects"))
                     Report($"clean #{i} blue={p.healthBlue} life={Hero.IsInLifebloodState} maggot={Hero.cState.isMaggoted} quick={Hero.IsUsingQuickening} nail={Element.GetValue(Hero.NailImbuement)}");
                 if (p.permadeathMode != default || p.health != p.CurrentMaxHealth || p.silk != p.CurrentSilkMax) Report($"trial #{i} {p.permadeathMode} hp={p.health}/{p.CurrentMaxHealth} silk={p.silk}/{p.CurrentSilkMax}");
@@ -537,7 +551,6 @@ namespace BellheartArena
                     8 => (48, 9),
                     11 => (36, 25),
                     12 => (82, 105),
-                    14 => (22, 8),
                     16 => (21, 34),
                     18 => (42, 36),
                     19 => (40, 6),
@@ -577,6 +590,16 @@ namespace BellheartArena
                     Report($"cradle lift={State(lift)} return={GM.playerData.MelodyLiftCanReturn} lace={State(lace)} hits={hits}");
                     if (!lace || hits == 0 || State(lift) == "Lift Active") Report($"entry failed #{i} lift={State(lift)} lace={State(lace)}");
                 }
+                if (i == 14)
+                {
+                    // 等待开场吼叫结束、玩家恢复操作，再允许模拟攻击。
+                    while (phase == Phase.Fighting && !Hero.CanInput() && Time.realtimeSinceStartup < until) yield return null;
+                    var room = GameObject.Find("Boss Scene")?.LocateMyFSM("Control");
+                    var slasher = GameObject.Find("Dock Guard Slasher")?.LocateMyFSM("Control");
+                    Report($"foremen scene={State(room)} slasher={State(slasher)} input={Hero.CanInput()} hits={hits}");
+                    if (!Hero.CanInput() || !room || !slasher || State(room) == "Battle Ready" || State(slasher) == "Pointing")
+                        Report($"entry failed #{i} battle did not start");
+                }
                 var region = GameObject.Find("Challenge Region")?.LocateMyFSM("Challenge");
                 if (region && region.ActiveStateName == "In Region") region.SendEvent("INTERACT");
                 if (i == 18) FSMUtility.SendEventToGameObject(GameObject.Find("Kitchen Pipe Gong"), "GONG HIT");
@@ -593,6 +616,7 @@ namespace BellheartArena
             }
             string last = "";
             bool pair = i is 19 or 42;
+            bool hitSlasher = false, hitThrower = false;
             string first = i == 42 && cloverRuns++ % 2 == 0 ? "Dancer B" : "Dancer A";
             while (phase == Phase.Fighting && result == null && Time.realtimeSinceStartup < until)
             {
@@ -665,6 +689,11 @@ namespace BellheartArena
                         State(finale) is "Dormant" or "Gate Close" or "Music" or "Windup 1" or "Dancers Stunned" or "Return Dancers" or "Death Pause" or "Dancer Death")) continue;
                     if (i == 46 && finale && finale.ActiveStateName != "P1" && finale.ActiveStateName != "P3") continue;
                     if (i == 31 && finale && (!State(finale).StartsWith("P") || State(control) == "Ready")) continue;
+                    if (i == 14)
+                    {
+                        hitSlasher |= hm.name == "Dock Guard Slasher";
+                        hitThrower |= hm.name == "Dock Guard Thrower";
+                    }
                     if (count == 0)
                     {
                         Report($"strike #{i} {hm.name} {hm.transform.position} control={State(control)} boss={State(finale)}");
@@ -676,6 +705,7 @@ namespace BellheartArena
                 }
                 yield return new WaitForSecondsRealtime(.35f);
             }
+            if (i == 14) Report($"foremen slasher={hitSlasher} thrower={hitThrower}");
             Report($"combat #{i} count={count} result={result}");
             if (args.Contains("-fast")) GM.SetTimeScale(1);
             while (phase == Phase.Fighting && result != null) yield return null;
