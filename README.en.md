@@ -1,4 +1,4 @@
-# Bellheart Arena 1.2.4
+# Bellheart Arena 1.2.5
 
 [Releases](https://github.com/HsJohnY/BellheartArena/releases) · [中文说明](README.md) · [Report an issue](https://github.com/HsJohnY/BellheartArena/issues)
 
@@ -13,7 +13,7 @@ Revisit a fight from the Bellhart bench in *Hollow Knight: Silksong*. Practice w
 Tested on Windows with the Steam build **1.1.33339** and **BepInEx 5.4.23.2 x64**. Other builds and platforms are untested. Back up your saves and any existing arena records first.
 
 1. Close the game. If needed, extract [BepInEx_win_x64_5.4.23.2.zip](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.2) next to the game executable, run the game once, then exit.
-2. Open `BellheartArena-1.2.4.zip` and merge its `BepInEx` folder into the game directory.
+2. Open `BellheartArena-1.2.5.zip` and merge its `BepInEx` folder into the game directory.
 3. Check that the plugin is at `BepInEx/plugins/BellheartArena/BellheartArena.dll`. Keep a single copy of the DLL.
 
 To update or uninstall, exit the game and replace or remove that DLL. The unlock and arena records will remain.
@@ -29,7 +29,7 @@ To update or uninstall, exit the game and replace or remove that DLL. The unlock
 | --- | --- | --- |
 | Open the menu or end an attempt | F8 | L3 + R3 |
 | Choose a fight | Up / Down or click | D-pad or left stick up / down |
-| Turn the page | Left / Right or scroll | D-pad or left stick left / right |
+| Turn the page | Left / Right, A / D, Page Up / Page Down, mouse wheel or page buttons | D-pad or left stick left / right |
 | Toggle bindings | 1 / 2 / 3 / 4 or click | LB / LT / RT / RB |
 | Clear bindings | 0 | Y |
 | Start | Enter | A |
@@ -44,7 +44,7 @@ To update or uninstall, exit the game and replace or remove that DLL. The unlock
 | 3 | 灵魂锁 · Silk | Caps Silk at nine, normally enough for one Bind. |
 | 4 | 骨钉锁 · Needle | Uses the starting Needle with five base damage. Crest and move multipliers still apply. |
 
-Win without bindings to light the central bell. A win with bindings lights the corresponding symbols. You can collect the four symbols over multiple runs. Only a victory with all four active in one fight gilds the mark.
+Any win lights the central bell. Wins saved before this update count automatically. A win with bindings lights the corresponding symbols. You can collect the four symbols over multiple runs. Only a victory with all four active in one fight gilds the mark.
 
 The arena skips the opening enemy waves in supported fights. Mid-fight summons and phase changes remain. Some fights still require approaching the boss, striking a gong or interacting with an altar. See the [encounter list in Chinese](VALIDATION.md) for specific starting conditions and test coverage.
 

@@ -12,6 +12,7 @@ param(
     [switch]$Profiles,
     [switch]$Bench,
     [switch]$Recovery,
+    [switch]$Hazards,
     [switch]$Board,
     [switch]$FullBoard,
     [switch]$EmptyBoard,
@@ -27,6 +28,10 @@ $gameName = 'Hollow Knight Silksong'
 if (Get-Process $gameName -ErrorAction Ignore) { throw '请先关闭游戏' }
 $steam = (Get-Process 'steam' -ErrorAction Ignore | Select-Object -First 1).Path
 if (!$steam) { throw '需要先启动 Steam' }
+if ($Hazards) {
+    if ($Combat -or $AllLocks -or $Matrix -or $Medals -or $Crests -or $Bench -or $Recovery -or $Board -or $Controls -or $Profiles -or $Effects) { throw 'Hazards 单独测试连续熔岩重生与跳跃受击' }
+    $Duels = 3,1,15,32
+}
 if (($Duels | Sort-Object -Unique).Count -ne $Duels.Count) { throw '场次编号不能重复' }
 if ($Repeat -gt 1 -and (!$Combat -or $Medals -or $Crests)) { throw 'Repeat 适用于指定场次的 Combat 回归' }
 if ($Matrix -and ($Combat -or $Medals -or $AllLocks)) { throw 'Matrix 单独测试 16 种组合的进出场' }
@@ -53,6 +58,7 @@ if ($TraceEnding) { $options += '-trace-ending' }
 if ($Profiles) { $options += '-profiles'; $Capture = $true }
 if ($Bench) { $options += '-bench'; $options += '-trace-ending' }
 if ($Recovery) { $options += '-recovery' }
+if ($Hazards) { $options += '-hazards' }
 if ($Matrix) { $options += '-matrix' }
 if ($Medals) { $options += '-medals'; $Combat = $true }
 if ($Crests) { $options += '-crests'; $Combat = $true }

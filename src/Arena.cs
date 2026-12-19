@@ -16,7 +16,7 @@ namespace BellheartArena
     [BepInPlugin(Id, "Bellheart Arena", PluginVersion)]
     internal sealed partial class Arena : BaseUnityPlugin
     {
-        internal const string PluginVersion = "1.2.4";
+        internal const string PluginVersion = "1.2.5";
         const string Id = "local.silksong.bellheartarena";
         const string Home = "Belltown", Door = "door_BellheartArena";
         static Arena self;
@@ -307,7 +307,12 @@ namespace BellheartArena
             if (phase == Phase.Entering || phase == Phase.Returning)
             {
                 if (!arrived) return;
-                Hero.SetHazardRespawn(Hero.transform.position, Hero.cState.facingRight);
+                // 第四圣咏团和远野兽蝇的入口在易碎地板上。熔岩重生时只有中央平台会提前恢复。
+                if (phase == Phase.Entering && duel.Room == "Bone_East_08" &&
+                    GameObject.Find("Hazard Respawn Marker (1)")?.GetComponent<HazardRespawnMarker>() is HazardRespawnMarker middle)
+                    GM.playerData.SetHazardRespawn(middle);
+                else
+                    Hero.SetHazardRespawn(Hero.transform.position, Hero.cState.facingRight);
                 if (phase == Phase.Entering)
                 {
                     // 场景初始化和入场动作也可能扣丝。在真正交给玩家时再补齐一次。
@@ -358,6 +363,19 @@ namespace BellheartArena
             return false;
         }
         static bool OutsideOnly() => !Isolated;
+        // 与原版首领战一样，让场景在拾取物初始化时就回收它们，直至切回主线数据。
+        static bool AllowPickups() => !self || !self.trialActive;
+        // 转场与演出会临时接管刚体。只在试炼中由玩家主动起跳时恢复异常残留的运动学状态。
+        static void CheckJump(HeroController __instance)
+        {
+            if (!Fighting || self.result != null || __instance != Hero || !Hero.CanInput() ||
+                Hero.HeroLockState != HeroLockStates.None || Hero.DoingHazardRespawn) return;
+            var body = Hero.GetComponent<Rigidbody2D>();
+            if (body.bodyType != RigidbodyType2D.Kinematic) return;
+            body.bodyType = RigidbodyType2D.Dynamic;
+            Hero.AffectedByGravity(true);
+            Hero.ResetGravity();
+        }
         static bool TransitionGate(GameManager.SceneLoadInfo info)
         {
             if (!self || self.phase == Phase.Outside || info.EntryGateName == Door) return true;
@@ -409,6 +427,7 @@ namespace BellheartArena
             foreach (string n in new[] { "QueueAchievement", "QueueAchievementProgress", "AwardAchievementToPlayer", "UpdateAchievementProgress", "AwardQueuedAchievements" })
                 Pre(typeof(AchievementHandler), n, nameof(OutsideOnly));
             Pre(typeof(GameManager), "FindTransitionPoint", nameof(ResolveDoor));
+            Pre(typeof(GameManager), "CanPickupsExist", nameof(AllowPickups));
             Pre(typeof(InputHandler), "SetCursorVisible", nameof(HallClosed));
             Pre(typeof(HeroController), "CanOpenInventory", nameof(HallClosed));
             Pre(typeof(GameManager), "IncreaseGameTimer", nameof(HallClosed));
@@ -420,6 +439,7 @@ namespace BellheartArena
                 prefix: new HarmonyMethod(typeof(Arena), nameof(Damage)),
                 postfix: new HarmonyMethod(typeof(Arena), nameof(DamageDone)));
             Pre(typeof(HeroController), "Die", nameof(PreventDeath));
+            Pre(typeof(HeroController), "HeroJump", nameof(CheckJump));
             var die = AccessTools.GetDeclaredMethods(typeof(HealthManager)).Where(m => m.Name == "Die").OrderByDescending(m => m.GetParameters().Length).First();
             h.Patch(die, postfix: new HarmonyMethod(typeof(Arena), nameof(Died)));
             h.Patch(AccessTools.Method(typeof(EnemyDeathEffects), "EmitCorpse"),

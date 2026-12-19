@@ -13,6 +13,7 @@ namespace BellheartArena
     {
         internal readonly int Clears;
         internal readonly Binding Earned;
+        internal bool Cleared => Clears != 0;
         internal bool Normal => Has(Binding.None);
         internal bool Gilded => Has(Arena.AllLocks);
         internal bool Has(Binding mode) => (Clears & (1 << (int)mode)) != 0;

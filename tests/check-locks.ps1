@@ -5,7 +5,7 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $lines = Get-Content -LiteralPath "$Log.checks" -Encoding UTF8
-$modes = if ($Medals) { 0,2,4,8,1,15 } elseif ($Crests) { 0,1,15,3,4,5,6,7,8,9,10 } else { 0..15 }
+$modes = if ($Medals) { 2,4,8,1,0,15 } elseif ($Crests) { 0,1,15,3,4,5,6,7,8,9,10 } else { 0..15 }
 if ($lines[-1] -ne 'DONE') { throw '四锁测试未结束' }
 if ($lines -match '^(missing |menu .*failed|entry failed|rating failed|Save guard callback failed|trial #)') { throw '进出场或结算失败' }
 if (Select-String -LiteralPath $Log 'Exception:|Could not find ground|Unable to load font face|No Font Asset has been assigned' -Quiet) { throw '运行日志中有异常' }
@@ -63,7 +63,8 @@ if ($Medals) {
         $mask = $mask -bor (1 -shl $mode)
         $earned = $earned -bor $mode
         $gold = $mode -eq 15
-        if (!($lines -match "^medal $mode key=5/Hunter .* mask=$mask normal=True earned=$earned gilded=$gold$")) {
+        $normal = [bool]($mask -band 1)
+        if (!($lines -match "^medal $mode key=5/Hunter .* mask=$mask bell=True normal=$normal earned=$earned gilded=$gold$")) {
             throw "第 $mode 种组合的徽记不正确"
         }
     }

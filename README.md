@@ -1,4 +1,4 @@
-# 钟心试炼场 · Bellheart Arena 1.2.4
+# 钟心试炼场 · Bellheart Arena 1.2.5
 
 [版本下载](https://github.com/HsJohnY/BellheartArena/releases) · [English guide](README.en.md) · [反馈问题](https://github.com/HsJohnY/BellheartArena/issues)
 
@@ -13,7 +13,7 @@
 在 Windows Steam 版 **1.1.33339** 与 **BepInEx 5.4.23.2 x64** 上验证。海湾场次依赖 Sea of Sorrow 更新内容。未验证其他游戏版本、系统或加载器。建议先备份存档和已有的试炼记录。
 
 1. 退出游戏。如果尚未安装 [BepInEx 5](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.2)，将 `BepInEx_win_x64_5.4.23.2.zip` 解压到游戏可执行文件所在目录，运行一次游戏后退出。
-2. 打开 `BellheartArena-1.2.4.zip`，只将压缩包内的 `BepInEx` 文件夹合并到游戏根目录。GitHub 上标为 `Source code` 的压缩包供开发者使用。
+2. 打开 `BellheartArena-1.2.5.zip`，只将压缩包内的 `BepInEx` 文件夹合并到游戏根目录。GitHub 上标为 `Source code` 的压缩包供开发者使用。
 3. 确认游戏目录下有 `BepInEx/plugins/BellheartArena/BellheartArena.dll`，只保留一份插件。启动游戏，前往钟心镇。
 
 更新时退出游戏并替换 DLL。卸载时移走上述 DLL 即可。卸载会保留试炼记录和已付费的解锁标记。
@@ -36,7 +36,7 @@
 | --- | --- | --- |
 | 打开大厅、战中返回 | F8 | L3 + R3 |
 | 选对手 | ↑ ↓ 或点击 | 左摇杆或方向键上下 |
-| 翻页 | ← →、滚轮或翻页按钮 | 左摇杆或方向键左右 |
+| 翻页 | ← / →、A / D、Page Up / Page Down、滚轮或翻页按钮 | 左摇杆或方向键左右 |
 | 生命锁、护符锁、灵魂锁、骨钉锁 | 1、2、3、4 或点击图标 | LB、LT、RT、RB |
 | 解除所有锁 | 0 或点击「解除全部」 | Y |
 | 开始挑战 | Enter 或点击「开始挑战」 | A |
@@ -55,7 +55,7 @@
 
 ## 如何读印记
 
-- 目录每行右侧有一枚钟形初印和四个锁印。按原难度获胜，中央的钟形初印点亮。
+- 目录每行右侧有一枚钟形初印和四个锁印。任意难度获胜都会点亮中央的钟形初印。升级后会根据已有胜场自动补亮，无需重新挑战。
 - 带锁获胜会一次点亮本场所有已开启的锁印。从左到右分别是生命、护符、中央初印、灵魂和骨钉。获得锁印无需先通过原难度。
 - 分几次点亮四个锁印可集齐银色标记。只有**同一场开齐四锁并获胜**才会镀金，出现日芒和缓慢明灭的光辉。
 - 失败或中止不记胜场，重复通关不会清除旧成绩。「已胜」统计至少通过一种组合的场次。

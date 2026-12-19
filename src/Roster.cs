@@ -279,7 +279,8 @@ namespace BellheartArena
             new(3, "鸦虫教父", "Room_CrowCourt_02", 34, 27, "Crawfather",
                 p =>
                 {
-                    p.defeatedCrowCourt = p.PickedUpCrowMemento = false;
+                    p.defeatedCrowCourt = false;
+                    p.PickedUpCrowMemento = true;
                     p.encounteredCrowCourt = true;
                 },
                 p => p.defeatedCrowCourt),

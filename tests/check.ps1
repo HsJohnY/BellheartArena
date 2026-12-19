@@ -41,6 +41,14 @@ if (!$Combat -and $Duels -contains 0) {
         if (-not ($lines -match $check)) { $issues.Add("难度检查未通过 $check") }
     }
 }
+if ($lines -match '^lava #') {
+    foreach ($id in 3,15) {
+        if (@($lines -match "^lava #$id fall=[12] death=True .*grounded=True input=True ").Count -ne 2) { $issues.Add("第 $id 场未成功从熔岩恢复两次") }
+    }
+    foreach ($id in 1,32) {
+        if (!($lines -match "^jump #$id .* landed=True .*input=True body=Dynamic$")) { $issues.Add("第 $id 场跳跃受击后未能落地") }
+    }
+}
 if (!$Combat -and $Duels -contains 3 -and (!($lines -match '^knockout hp=1 result=挑战失败$') -or !($lines -match '^return #3 .*挑战失败'))) {
     $issues.Add('普通致命伤未被拦截')
 }

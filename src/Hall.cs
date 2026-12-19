@@ -47,8 +47,7 @@ namespace BellheartArena
                 if (toggle || TogglePressed || Input.GetKeyDown(KeyCode.Escape) || pad.Action2.WasPressed) { closeRequested = true; return; }
                 if (Input.GetKeyDown(KeyCode.UpArrow) || pad.DPadUp.WasPressed || pad.LeftStickUp.WasPressed) Select(index - 1);
                 if (Input.GetKeyDown(KeyCode.DownArrow) || pad.DPadDown.WasPressed || pad.LeftStickDown.WasPressed) Select(index + 1);
-                if (Input.GetKeyDown(KeyCode.LeftArrow) || Input.mouseScrollDelta.y > 0 || pad.DPadLeft.WasPressed || pad.LeftStickLeft.WasPressed) Page(-1);
-                if (Input.GetKeyDown(KeyCode.RightArrow) || Input.mouseScrollDelta.y < 0 || pad.DPadRight.WasPressed || pad.LeftStickRight.WasPressed) Page(1);
+                ReadPageInput(Input.GetKeyDown, Input.mouseScrollDelta.y, pad);
                 if (Input.GetKeyDown(KeyCode.Alpha1) || pad.LeftBumper.WasPressed) bindings ^= Binding.Shell;
                 if (Input.GetKeyDown(KeyCode.Alpha2) || pad.LeftTrigger.WasPressed) bindings ^= Binding.Charms;
                 if (Input.GetKeyDown(KeyCode.Alpha3) || pad.RightTrigger.WasPressed) bindings ^= Binding.Soul;
@@ -155,6 +154,13 @@ namespace BellheartArena
             }
         }
         void Select(int i) => index = (i + Duel.All.Length) % Duel.All.Length;
+        void ReadPageInput(System.Func<KeyCode, bool> pressed, float scroll, InputDevice pad)
+        {
+            if (pressed(KeyCode.LeftArrow) || pressed(KeyCode.A) || pressed(KeyCode.PageUp) ||
+                scroll > 0 || pad.DPadLeft.WasPressed || pad.LeftStickLeft.WasPressed) Page(-1);
+            else if (pressed(KeyCode.RightArrow) || pressed(KeyCode.D) || pressed(KeyCode.PageDown) ||
+                scroll < 0 || pad.DPadRight.WasPressed || pad.LeftStickRight.WasPressed) Page(1);
+        }
         void Page(int step)
         {
             int pages = (Duel.All.Length + Rows - 1) / Rows;

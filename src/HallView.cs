@@ -39,7 +39,7 @@ namespace BellheartArena
             Wins = gildedWins = 0;
             foreach (var medal in medals)
             {
-                if (medal.Clears != 0) Wins++;
+                if (medal.Cleared) Wins++;
                 if (medal.Gilded) gildedWins++;
             }
         }
@@ -104,7 +104,7 @@ namespace BellheartArena
                 Paint("glow", new Rect(x - size * 2.5f, y - size * .83f, size * 5, size * 1.66f), Fade(Gold, .34f * breath));
                 Icon("sun", x, y, size * 1.72f, Fade(Gold, breath));
             }
-            Icon("bell", x, y, size, m.Normal ? ink : Hollow);
+            Icon("bell", x, y, size, m.Cleared ? ink : Hollow);
             for (int k = 0; k < 4; k++)
             {
                 bool cleared = (m.Earned & Locks[k]) != 0;
@@ -213,8 +213,8 @@ namespace BellheartArena
                 Text(new Rect(149, row.y, 282, 47), d.Name, 19, selected ? Bright : Pearl, true, TextAnchor.MiddleLeft);
                 DrawMedal(516, row.center.y, 32, medals[i]);
             }
-            if (Link(new Rect(63, 545, 137, 46), "上一页")) Page(-1);
-            if (Link(new Rect(453, 545, 137, 46), "下一页")) Page(1);
+            if (Link(new Rect(63, 545, 137, 46), "←  上一页")) Page(-1);
+            if (Link(new Rect(453, 545, 137, 46), "下一页  →")) Page(1);
             Text(new Rect(207, 545, 239, 46), $"{page + 1}    /    {(Duel.All.Length + Rows - 1) / Rows}", 19, Bright, true);
             DrawChoice();
             if (saveWarning != null)

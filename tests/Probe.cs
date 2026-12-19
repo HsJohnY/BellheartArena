@@ -155,6 +155,21 @@ namespace BellheartArena
         // 16 种组合可以形成 65536 种通关历史。按位列出各锁所在的组合，独立校验印记。
         void CheckAllMedals()
         {
+            int previous = index;
+            var chosen = bindings;
+            bindings = Binding.Shell | Binding.Nail;
+            foreach (var (left, right) in new[] { (KeyCode.LeftArrow, KeyCode.RightArrow),
+                (KeyCode.A, KeyCode.D), (KeyCode.PageUp, KeyCode.PageDown) })
+            {
+                index = 0;
+                ReadPageInput(key => key == left, 0, InControl.InputDevice.Null);
+                if (index != (Duel.All.Length - 1) / Rows * Rows) Report($"menu {left} failed");
+                ReadPageInput(key => key == right, 0, InControl.InputDevice.Null);
+                if (index != 0 || bindings != (Binding.Shell | Binding.Nail)) Report($"menu {right} failed");
+            }
+            index = previous;
+            bindings = chosen;
+            Report("paging arrows AD PageUp PageDown");
             for (int history = 0; history <= ushort.MaxValue; history++)
             {
                 var mark = new Medal(history);
@@ -163,7 +178,8 @@ namespace BellheartArena
                 if ((history & 0xCCCC) != 0) expected |= Binding.Shell;
                 if ((history & 0xF0F0) != 0) expected |= Binding.Charms;
                 if ((history & 0xFF00) != 0) expected |= Binding.Soul;
-                if (mark.Normal != (history % 2 == 1) || mark.Gilded != (history >= 32768) || mark.Earned != expected)
+                if (mark.Cleared != (history != 0) || mark.Normal != (history % 2 == 1) ||
+                    mark.Gilded != (history >= 32768) || mark.Earned != expected)
                     throw new InvalidDataException($"错误印记 {history}");
                 for (int mode = 0; mode < 16; mode++)
                     if (mark.Has((Binding)mode) != (((history >> mode) & 1) == 1))
@@ -179,7 +195,7 @@ namespace BellheartArena
             recordKey = null;
             SelectCrest();
             int clears = medals[i].Clears;
-            Report($"medal {(int)bindings} key={recordKey} crest={crestTitle} mask={clears} normal={medals[i].Normal} earned={(int)medals[i].Earned} gilded={medals[i].Gilded}");
+            Report($"medal {(int)bindings} key={recordKey} crest={crestTitle} mask={clears} bell={medals[i].Cleared} normal={medals[i].Normal} earned={(int)medals[i].Earned} gilded={medals[i].Gilded}");
             string current = p.CurrentCrestID;
             var crests = ToolItemManager.GetAllCrests();
             bool otherCrest = false, upgraded = CrestKey(slotNumber, "Seafarer_v2") == CrestKey(slotNumber, "Seafarer");
@@ -343,7 +359,7 @@ namespace BellheartArena
             bool matrix = args.Contains("-matrix"), marks = args.Contains("-medals"), crestTest = args.Contains("-crests");
             if (marks) CheckAllMedals();
             string[] crestIDs = { "Hunter", "Reaper", "Wanderer", "Warrior", "Witch", "Toolmaster", "Spell", "Seafarer", "Hunter_v2", "Hunter_v3", "Seafarer_v2" };
-            int[] modes = marks ? new[] { 0, 2, 4, 8, 1, 15 } : Enumerable.Range(0, 16).ToArray();
+            int[] modes = marks ? new[] { 2, 4, 8, 1, 0, 15 } : Enumerable.Range(0, 16).ToArray();
             if (matrix || marks)
             {
                 numbers = Enumerable.Repeat(marks ? 0 : 2, modes.Length);
@@ -351,6 +367,7 @@ namespace BellheartArena
             }
             if (crestTest) numbers = Enumerable.Repeat(0, crestIDs.Length);
             int step = 0;
+            int crowRuns = 0;
             foreach (int i in numbers)
             {
                 bindings = matrix || marks ? (Binding)modes[step++] : args.Contains("-all-locks") ? AllLocks : Binding.None;
@@ -369,6 +386,14 @@ namespace BellheartArena
                 }
                 deadline = Time.realtimeSinceStartup + 92;
                 var d = Duel.All[i];
+                var memento = i == 33 ? CollectableItemManager.GetItemByName("Crowman Memento") : null;
+                if (i == 33 && crowRuns++ == 1)
+                {
+                    CollectableItemManager.AddItem(memento, 1);
+                    p.PickedUpCrowMemento = true;
+                }
+                int owned = memento ? memento.CollectedAmount : 0;
+                bool picked = p.PickedUpCrowMemento;
                 if (args.Contains("-effects"))
                 {
                     p.healthBlue = 9;
@@ -441,6 +466,12 @@ namespace BellheartArena
                 if (args.Contains("-effects"))
                     Report($"clean #{i} blue={p.healthBlue} life={Hero.IsInLifebloodState} maggot={Hero.cState.isMaggoted} quick={Hero.IsUsingQuickening} nail={Element.GetValue(Hero.NailImbuement)}");
                 if (p.permadeathMode != default || p.health != p.CurrentMaxHealth || p.silk != p.CurrentSilkMax) Report($"trial #{i} {p.permadeathMode} hp={p.health}/{p.CurrentMaxHealth} silk={p.silk}/{p.CurrentSilkMax}");
+                if (args.Contains("-hazards")) yield return TestHazards(i);
+                if (i == 33)
+                {
+                    if (!memento || GM.CanPickupsExist() || !p.PickedUpCrowMemento) Report($"entry failed #{i} pickup rules");
+                    StartCoroutine(WatchPickups());
+                }
                 if (args.Contains("-combat")) yield return Simulate(d, i);
                 var now = Time.realtimeSinceStartup;
                 while (phase == Phase.Fighting && Time.realtimeSinceStartup - now < 2f) yield return null;
@@ -520,6 +551,12 @@ namespace BellheartArena
                 }
                 CloseMenu();
                 yield return new WaitForSecondsRealtime(.4f);
+                if (i == 33)
+                {
+                    Report($"memento before={owned} after={memento.CollectedAmount} picked={p.PickedUpCrowMemento} town={GM.CanPickupsExist()}");
+                    if (memento.CollectedAmount != owned || picked != p.PickedUpCrowMemento || !GM.CanPickupsExist())
+                        Report($"trial #{i} pickup escaped");
+                }
                 if (args.Contains("-trace-silk")) Report($"balance #{i} before={silk} after={p.silk}");
                 var after = JObject.Parse(SaveDataUtility.SerializeSaveData(p));
                 Report($"diff #{i} scene={beforeScene == SaveDataUtility.SerializeSaveData(sd)} " + string.Join(",", before.Properties().Where(x => !JToken.DeepEquals(x.Value, after[x.Name])).Select(x => x.Name)));
@@ -528,6 +565,20 @@ namespace BellheartArena
             Report("DONE");
             yield return new WaitForSecondsRealtime(1);
             Application.Quit();
+        }
+        IEnumerator WatchPickups()
+        {
+            while (phase == Phase.Fighting)
+            {
+                yield return new WaitForSecondsRealtime(.15f);
+                if (phase != Phase.Fighting) yield break;
+                var item = FindObjectsByType<CollectableItemPickup>(FindObjectsSortMode.None).FirstOrDefault(p => p.isActiveAndEnabled);
+                if (item)
+                {
+                    Report($"trial #33 pickup active {item.name} {item.Item?.name}");
+                    yield break;
+                }
+            }
         }
         // 模拟移动、场景交互和受击。胜利由正式版的回调和战斗控制器判定。
         int cloverRuns;
