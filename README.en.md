@@ -1,19 +1,19 @@
-# Bellheart Arena 1.2.5
+# Bellheart Arena 1.2.6
 
 [Releases](https://github.com/HsJohnY/BellheartArena/releases) · [中文说明](README.md) · [Report an issue](https://github.com/HsJohnY/BellheartArena/issues)
 
 Revisit a fight from the Bellhart bench in *Hollow Knight: Silksong*. Practice with your current crest, try different bindings, or earn a gilded mark by winning with all four at once.
 
-**The mod interface is in Simplified Chinese.** Once unlocked, the list shows all 54 encounters, including rematches, duos, sparring partners and seven encounters from the Sea of Sorrow update. Expect late-game spoilers.
+The arena follows the game’s language setting and supports all 11 interface languages. Changing languages preserves your unlocks and records. Once unlocked, the list shows all 54 encounters, including rematches, duos, sparring partners and seven encounters from the Sea of Sorrow update. Expect late-game spoilers.
 
 ![The arena showing a gilded four-binding victory against Moss Mother](https://raw.githubusercontent.com/HsJohnY/BellheartArena/v1.2.0/docs/images/arena.png)
 
 ## Install
 
-Tested on Windows with the Steam build **1.1.33339** and **BepInEx 5.4.23.2 x64**. Other builds and platforms are untested. Back up your saves and any existing arena records first.
+Tested on Windows with the Steam build **1.1.33502** and **BepInEx 5.4.23.2 x64**. Other builds and platforms are untested. Back up your saves and any existing arena records first.
 
 1. Close the game. If needed, extract [BepInEx_win_x64_5.4.23.2.zip](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.2) next to the game executable, run the game once, then exit.
-2. Open `BellheartArena-1.2.5.zip` and merge its `BepInEx` folder into the game directory.
+2. Open `BellheartArena-1.2.6.zip` and merge its `BepInEx` folder into the game directory.
 3. Check that the plugin is at `BepInEx/plugins/BellheartArena/BellheartArena.dll`. Keep a single copy of the DLL.
 
 To update or uninstall, exit the game and replace or remove that DLL. The unlock and arena records will remain.

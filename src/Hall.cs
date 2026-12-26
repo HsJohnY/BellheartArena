@@ -81,12 +81,12 @@ namespace BellheartArena
             var pos = Hero.transform.position;
             if (Mathf.Abs(pos.x - 68.91f) >= 6 || Mathf.Abs(pos.y - 7.8f) >= 3)
             {
-                if (Time.realtimeSinceStartup < welcomeUntil) guidance = "余响已唤醒　·　向右前往长椅旁";
+                if (Time.realtimeSinceStartup < welcomeUntil) guidance = Words.Welcome;
                 return;
             }
             if (!Unlocked(GM.sceneData))
             {
-                guidance = "向左前往愿望板　·　接受「余响之约」";
+                guidance = Words.Locked;
                 return;
             }
             toggle |= TogglePressed;

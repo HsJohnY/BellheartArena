@@ -14,6 +14,7 @@ param(
     [switch]$Recovery,
     [switch]$Hazards,
     [switch]$Board,
+    [switch]$Locales,
     [switch]$FullBoard,
     [switch]$EmptyBoard,
     [switch]$Early,
@@ -30,7 +31,7 @@ $steam = (Get-Process 'steam' -ErrorAction Ignore | Select-Object -First 1).Path
 if (!$steam) { throw '需要先启动 Steam' }
 if ($Hazards) {
     if ($Combat -or $AllLocks -or $Matrix -or $Medals -or $Crests -or $Bench -or $Recovery -or $Board -or $Controls -or $Profiles -or $Effects) { throw 'Hazards 单独测试连续熔岩重生与跳跃受击' }
-    $Duels = 3,1,15,32
+    $Duels = 3,1,15,32,45
 }
 if (($Duels | Sort-Object -Unique).Count -ne $Duels.Count) { throw '场次编号不能重复' }
 if ($Repeat -gt 1 -and (!$Combat -or $Medals -or $Crests)) { throw 'Repeat 适用于指定场次的 Combat 回归' }
@@ -64,6 +65,7 @@ if ($Medals) { $options += '-medals'; $Combat = $true }
 if ($Crests) { $options += '-crests'; $Combat = $true }
 if ($AllLocks) { $options += '-all-locks' }
 if ($Board) { $options += '-board'; $Capture = $true }
+if ($Locales) { $options += '-locales'; $Capture = $true }
 if ($FullBoard) { $options += '-full-board' }
 if ($EmptyBoard) { $options += '-empty-board' }
 if ($Controls) {
@@ -84,7 +86,14 @@ try {
     } until ($process -or (Get-Date) -gt $limit)
     if (!$process) { throw 'Steam 没有启动游戏' }
     $process.WaitForExit()
-    if ($Profiles) {
+    if ($Locales) {
+        $lines = Get-Content -LiteralPath "$log.checks" -Encoding UTF8
+        if ($lines[-1] -ne 'DONE' -or $lines -match '^locale error' -or
+            @($lines -match '^locale ok ').Count -lt 11 -or (Select-String -LiteralPath $log 'Exception:|Unable to load font face' -Quiet)) {
+            throw '语言或排版检查失败'
+        }
+        Write-Output '逐语言目录和愿望名称检查通过。'
+    } elseif ($Profiles) {
         $lines = Get-Content -LiteralPath "$log.checks" -Encoding UTF8
         if ($lines -notcontains 'profiles count=4' -or !(Test-Path -LiteralPath "$log-slots.png")) { throw '未能读取四个选档栏位' }
         $lines -match '^profiles '
@@ -108,7 +117,7 @@ try {
     } elseif ($Board) {
         $lines = Get-Content -LiteralPath "$log.checks" -Encoding UTF8
         $balance = if ($FullBoard) { 1772 } else { 0 }
-        foreach ($pattern in '^locked prompt=False menu=False hint=True$', '^wish count=1 title=余响之约 amount=1', '^selected=True active=True', '^poor enabled=False geo=0 unlocked=False$', '^declined geo=1 unlocked=False$', "^paid geo=$balance unlocked=True visible=False retained=True input=True", "^reloaded unlocked=True empty=False geo=$balance journal=False", "^duplicate geo=$balance cleared=True", '^reopened count=\d+ items=0$', "^opened prompt=True menu=True geo=$balance$") {
+        foreach ($pattern in '^locked prompt=False menu=False hint=True$', '^wish cached=True copies=1$', '^wish count=1 title=.+ amount=1', '^selected=True active=True', '^poor enabled=False geo=0 unlocked=False$', '^declined geo=1 unlocked=False$', "^paid geo=$balance unlocked=True visible=False retained=True input=True", "^reloaded unlocked=True empty=False geo=$balance journal=False", "^duplicate geo=$balance cleared=True", '^reopened count=\d+ items=0$', "^opened prompt=True menu=True geo=$balance$") {
             if (!($lines -match $pattern)) { throw "愿望板验证未通过 $pattern" }
         }
         if ($FullBoard -and !($lines -match '^board .+items=7$')) { throw '未能覆盖满愿望板' }

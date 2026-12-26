@@ -33,7 +33,9 @@ foreach ($id in $Duels) {
     }
     $resources = if ($AllLocks) { 'hp=5 silk=9' } else { 'hp=9 silk=18' }
     if (@($lines -match "^arrival #$id .*$resources ").Count -ne $Repeat) { $issues.Add("第 $id 场入场生命或丝数错误") }
-    if (!$Combat -and $id -ne 3 -and $row[0] -notmatch '已中止') { $issues.Add("第 $id 场应正常中止") }
+    if (!$Combat -and $id -eq 45 -and $lines -match '^lava #') {
+        if ($row[0] -notmatch '挑战失败' -or $lines -notcontains 'fatal spikes hp=1 result=挑战失败') { $issues.Add('尼莱斯致命尖刺未正常结算') }
+    } elseif (!$Combat -and $id -ne 3 -and $row[0] -notmatch '已中止') { $issues.Add("第 $id 场应正常中止") }
 }
 if (!$Combat -and $Duels -contains 0) {
     $maxHP = if ($AllLocks) { 5 } else { 9 }

@@ -30,6 +30,12 @@ namespace BellheartArena
             var board = (QuestItemBoard)AccessTools.Field(typeof(QuestBoardInteractable), "questBoard").GetValue(npc);
             Report($"board {npc.name} {npc.transform.position} enabled={npc.isActiveAndEnabled} wish={wish != null} items={board.Quests.Count}");
             var vanilla = board.Quests.Where(q => q != wish).ToArray();
+            // 模拟钟心镇列表先被原版缓存、缓存中没有试炼委托的存档。
+            AccessTools.Field(typeof(QuestItemBoard), "availableQuests").SetValue(board, vanilla.ToList());
+            for (int i = 0; i < 3; i++)
+                if (board.Quests.Count(q => q is TrialWish) != 1 || !board.Quests.Where(q => q != wish).SequenceEqual(vanilla))
+                    throw new System.InvalidOperationException("Missing or repeated wish after board refresh");
+            Report("wish cached=True copies=1");
             Report($"wish count={board.Quests.Count(q => q == wish)} title={wish.DisplayName} amount={wish.Targets.Single().Count} vanilla={string.Join(",", vanilla.Select(q => q.name))}");
             Hero.transform.position = new Vector3(npc.transform.position.x, bench.y + .2f, bench.z);
             p.geo = 0;

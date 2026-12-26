@@ -67,7 +67,7 @@ namespace BellheartArena
             {
                 // 不用空进度覆盖已有文件。
                 unreadable = true;
-                saveWarning = "试炼记录读取失败，本次记录仅在游戏内保留";
+                saveWarning = Words.ReadError;
                 Logger.LogError(ex);
             }
         }
@@ -80,9 +80,9 @@ namespace BellheartArena
             var crest = ToolItemManager.GetCrestByName(id);
             crestTitle = id switch
             {
-                "Cursed" => "诅咒状态",
-                "Cloakless" => "无披风状态",
-                _ => crest ? crest.DisplayName + "纹章" : id
+                "Cursed" => Words.Cursed,
+                "Cloakless" => Words.Bare,
+                _ => crest ? crest.DisplayName + (Words.Code switch { TeamCherry.Localization.LanguageCode.ZH => "纹章", TeamCherry.Localization.LanguageCode.ZH_TW => "紋章", _ => "" }) : id
             };
             SelectPage(CrestKey(slotNumber, id));
         }
@@ -120,7 +120,7 @@ namespace BellheartArena
             }
             catch (Exception ex)
             {
-                saveWarning = "试炼记录写入失败，本次记录暂存在内存";
+                saveWarning = Words.WriteError;
                 Logger.LogError(ex);
             }
         }

@@ -19,6 +19,11 @@ namespace BellheartArena
         }
         IEnumerator TestHazards(int i)
         {
+            if (i == 45)
+            {
+                yield return Simulate(Duel.All[i], i);
+                yield break;
+            }
             yield return new WaitForSecondsRealtime(1.2f);
             if (i == 1 || i == 32)
             {

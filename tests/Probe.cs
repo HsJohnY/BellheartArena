@@ -303,6 +303,11 @@ namespace BellheartArena
                 yield break;
             }
             yield return StandUp(p);
+            if (args.Contains("-locales"))
+            {
+                yield return CheckLocales();
+                yield break;
+            }
             if (args.Contains("-effects"))
             {
                 // 读档时最后一格面具的出现动画会清掉蓝血，等原版初始化完成再设置测试状态。
@@ -666,6 +671,8 @@ namespace BellheartArena
                 region?.SendEvent("INTERACT");
             }
             string last = "";
+            bool testedSpikes = false;
+            float waitFlower = 0;
             bool pair = i is 19 or 42;
             bool hitSlasher = false, hitThrower = false;
             string first = i == 42 && cloverRuns++ % 2 == 0 ? "Dancer B" : "Dancer A";
@@ -711,7 +718,42 @@ namespace BellheartArena
                         }
                 }
                 var opponents = FindObjectsByType<HealthManager>(FindObjectsSortMode.None);
-                // 舞者共享一个控制器。等开场结束，再分帧打击，避免同一帧送出两次眩晕或死亡事件。
+                if (i == 45 && !testedSpikes)
+                {
+                    var boss = opponents.FirstOrDefault(h => h.name == d.Target);
+                    if (boss && boss.hp <= 530 && waitFlower == 0) waitFlower = Time.realtimeSinceStartup + 18;
+                    if (waitFlower > Time.realtimeSinceStartup)
+                    {
+                        var root = GameObject.Find("Boss Scene").transform;
+                        if (root.Find("Terrain Phase 1").gameObject.activeInHierarchy || Hero.transform.position.y >= 92 || !Hero.CanInput())
+                        {
+                            yield return new WaitForSecondsRealtime(.1f);
+                            continue;
+                        }
+                        testedSpikes = true;
+                        GM.SetTimeScale(1);
+                        var p = GM.playerData;
+                        int hp = p.health;
+                        bool lethal = args.Contains("-hazards");
+                        if (lethal) p.health = 1;
+                        Hero.TakeDamage(Hero.gameObject, CollisionSide.left, 1, HazardType.SPIKES, DamagePropertyFlags.None, false);
+                        if (lethal)
+                        {
+                            Report($"fatal spikes hp={p.health} result={result}");
+                            if (result != "挑战失败") Report("trial #45 fatal spikes");
+                            break;
+                        }
+                        float stop = Time.realtimeSinceStartup + 6;
+                        yield return new WaitForSecondsRealtime(.25f);
+                        while (Time.realtimeSinceStartup < stop && (!Hero.CanInput() || !Hero.cState.onGround || Hero.DoingHazardRespawn)) yield return null;
+                        Report($"spikes hp={hp}->{p.health} pos={Hero.transform.position} input={Hero.CanInput()} grounded={Hero.cState.onGround} fade={State(GM.screenFader_fsm)}");
+                        if (!Hero.CanInput() || !Hero.cState.onGround || p.health != hp - 1 || Mathf.Abs(Hero.transform.position.x - 18.42f) > 1 || Hero.transform.position.y < 87)
+                            Report("trial #45 unsafe respawn");
+                        if (args.Contains("-capture")) ScreenCapture.CaptureScreenshot(Application.consoleLogPath + "-spikes.png");
+                        GM.SetTimeScale(2);
+                        continue;
+                    }
+                }
                 if (pair) opponents = opponents.Where(h => h.name == "Dancer A" || h.name == "Dancer B")
                     .OrderByDescending(h => h.hp).ThenByDescending(h => h.name == first).ToArray();
                 foreach (var hm in opponents)
@@ -756,6 +798,7 @@ namespace BellheartArena
                 }
                 yield return new WaitForSecondsRealtime(.35f);
             }
+            if (i == 45 && !testedSpikes) Report("trial #45 missed second phase");
             if (i == 14) Report($"foremen slasher={hitSlasher} thrower={hitThrower}");
             Report($"combat #{i} count={count} result={result}");
             if (args.Contains("-fast")) GM.SetTimeScale(1);

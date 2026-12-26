@@ -1,19 +1,19 @@
-# 钟心试炼场 · Bellheart Arena 1.2.5
+# 钟心试炼场 · Bellheart Arena 1.2.6
 
 [版本下载](https://github.com/HsJohnY/BellheartArena/releases) · [English guide](README.en.md) · [反馈问题](https://github.com/HsJohnY/BellheartArena/issues)
 
 在钟心镇长椅旁重战《空洞骑士：丝之歌》的首领。可按原难度练习，也可以自由组合四把锁，用不同纹章收集通关印记。四锁同场获胜后，印记会镀金。
 
-大厅收录 **54 场挑战**，其中本体 47 场，海湾 7 场，包含同一首领的不同遭遇、双人战和切磋。解锁后所有场次均可选择，**含后期剧透**。模组界面为简体中文。
+大厅收录 **54 场挑战**，其中本体 47 场，海湾 7 场，包含同一首领的不同遭遇、双人战和切磋。解锁后所有场次均可选择，**含后期剧透**。试炼场跟随游戏语言，支持简体中文、繁体中文、英语、德语、西班牙语、法语、意大利语、日语、韩语、葡萄牙语和俄语。切换语言会保留解锁状态与成绩。
 
 ![猎手纹章下，苔藓之母四锁同场获胜后的镀金印记](https://raw.githubusercontent.com/HsJohnY/BellheartArena/v1.2.0/docs/images/arena.png)
 
 ## 安装
 
-在 Windows Steam 版 **1.1.33339** 与 **BepInEx 5.4.23.2 x64** 上验证。海湾场次依赖 Sea of Sorrow 更新内容。未验证其他游戏版本、系统或加载器。建议先备份存档和已有的试炼记录。
+在 Windows Steam 版 **1.1.33502** 与 **BepInEx 5.4.23.2 x64** 上验证。海湾场次依赖 Sea of Sorrow 更新内容。未验证其他游戏版本、系统或加载器。建议先备份存档和已有的试炼记录。
 
 1. 退出游戏。如果尚未安装 [BepInEx 5](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.2)，将 `BepInEx_win_x64_5.4.23.2.zip` 解压到游戏可执行文件所在目录，运行一次游戏后退出。
-2. 打开 `BellheartArena-1.2.5.zip`，只将压缩包内的 `BepInEx` 文件夹合并到游戏根目录。GitHub 上标为 `Source code` 的压缩包供开发者使用。
+2. 打开 `BellheartArena-1.2.6.zip`，只将压缩包内的 `BepInEx` 文件夹合并到游戏根目录。GitHub 上标为 `Source code` 的压缩包供开发者使用。
 3. 确认游戏目录下有 `BepInEx/plugins/BellheartArena/BellheartArena.dll`，只保留一份插件。启动游戏，前往钟心镇。
 
 更新时退出游戏并替换 DLL。卸载时移走上述 DLL 即可。卸载会保留试炼记录和已付费的解锁标记。

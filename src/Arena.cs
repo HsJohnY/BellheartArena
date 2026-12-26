@@ -16,7 +16,7 @@ namespace BellheartArena
     [BepInPlugin(Id, "Bellheart Arena", PluginVersion)]
     internal sealed partial class Arena : BaseUnityPlugin
     {
-        internal const string PluginVersion = "1.2.5";
+        internal const string PluginVersion = "1.2.6";
         const string Id = "local.silksong.bellheartarena";
         const string Home = "Belltown", Door = "door_BellheartArena";
         static Arena self;
@@ -365,6 +365,15 @@ namespace BellheartArena
         static bool OutsideOnly() => !Isolated;
         // 与原版首领战一样，让场景在拾取物初始化时就回收它们，直至切回主线数据。
         static bool AllowPickups() => !self || !self.trialActive;
+        // 尼莱斯拆掉第一层地面后，地刺伤害会唤出一个临时平台。原版寻地前使用该平台的标记。
+        static void FlowerRespawn()
+        {
+            if (!Fighting || self.duel.Room != "Shellwood_11b_Memory") return;
+            var root = GameObject.Find("Boss Scene")?.transform;
+            if (root && root.Find("Terrain Phase 1") is Transform floor && !floor.gameObject.activeInHierarchy &&
+                root.Find("Respawn Plat/Marker")?.GetComponent<HazardRespawnMarker>() is HazardRespawnMarker marker)
+                GM.playerData.SetHazardRespawn(marker);
+        }
         // 转场与演出会临时接管刚体。只在试炼中由玩家主动起跳时恢复异常残留的运动学状态。
         static void CheckJump(HeroController __instance)
         {
@@ -440,6 +449,7 @@ namespace BellheartArena
                 postfix: new HarmonyMethod(typeof(Arena), nameof(DamageDone)));
             Pre(typeof(HeroController), "Die", nameof(PreventDeath));
             Pre(typeof(HeroController), "HeroJump", nameof(CheckJump));
+            Pre(typeof(HeroController), "HazardRespawn", nameof(FlowerRespawn));
             var die = AccessTools.GetDeclaredMethods(typeof(HealthManager)).Where(m => m.Name == "Die").OrderByDescending(m => m.GetParameters().Length).First();
             h.Patch(die, postfix: new HarmonyMethod(typeof(Arena), nameof(Died)));
             h.Patch(AccessTools.Method(typeof(EnemyDeathEffects), "EmitCorpse"),

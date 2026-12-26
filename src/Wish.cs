@@ -20,9 +20,7 @@ namespace BellheartArena
         protected override void OnEnable() { }
         protected override void OnDisable() { }
         public override string GetDescription(ReadSource source) =>
-            "献上一枚念珠，让旧日强敌在钟声中重现。\n\n" +
-            "在镇中长椅歇脚时，按 F8 或同时按下左右摇杆，进入试炼场。\n\n" +
-            "—— GPT-6.3 Astra";
+            Words.Story + "\n\n" + Words.Instructions + "\n\n—— GPT-6.3 Astra";
     }
 
     internal sealed partial class Arena
@@ -68,16 +66,17 @@ namespace BellheartArena
             return item;
         }
 
-        // 在原版筛选、缓存完成后追加，保留原任务的顺序和可见性。
-        static void OfferWish(QuestBoardInteractable __instance, FullQuestBase ___donateQuest, ref IReadOnlyCollection<QuestGroupBase> __result)
+        // 原版 GetItems 只从初次缓存中删除失效的委托。等筛选结束后再补到显示列表，不占用原版名额。
+        static readonly AccessTools.FieldRef<QuestBoardInteractable, FullQuestBase> PendingDonation =
+            AccessTools.FieldRefAccess<QuestBoardInteractable, FullQuestBase>("donateQuest");
+        static void OfferWish(QuestItemBoard __instance, ref List<BasicQuestBase> __result)
         {
-            if (__instance.gameObject.scene.name != Home || Unlocked(GM.sceneData) || ___donateQuest is TrialWish) return;
+            if (!(__instance.GetAvailableQuestsFunc?.Target is QuestBoardInteractable board) ||
+                board.gameObject.scene.name != Home || Unlocked(GM.sceneData) || PendingDonation(board) is TrialWish) return;
             var sheets = (Dictionary<string, Dictionary<string, string>>)AccessTools.Field(typeof(TeamCherry.Localization.Language), "_currentEntrySheets").GetValue(null);
-            if (!sheets.ContainsKey(Id)) sheets[Id] = new Dictionary<string, string> { ["Title"] = "余响之约", ["Type"] = "试炼" };
+            if (!sheets.ContainsKey(Id)) sheets[Id] = new Dictionary<string, string> { ["Title"] = Words.Wish, ["Type"] = Words.Kind };
             if (!self.wish) self.wish = self.CreateWish();
-            var list = __result.ToList();
-            list.Add(self.wish);
-            __result = list;
+            if (!__result.Contains(self.wish)) __result = new List<BasicQuestBase>(__result) { self.wish };
         }
 
         // 原版愿望板至多三行。第七项出现时只重排这四行，避免选框压到下方的按钮提示。
@@ -115,7 +114,7 @@ namespace BellheartArena
 
         static void InstallWish(Harmony h)
         {
-            h.Patch(AccessTools.Method(typeof(QuestBoardInteractable), "GetDisplayedQuests"),
+            h.Patch(AccessTools.Method(typeof(QuestItemBoard), "GetItems"),
                 postfix: new HarmonyMethod(typeof(Arena), nameof(OfferWish)));
             h.Patch(AccessTools.Method(typeof(QuestBoardInteractable), "OnEndDialogue"),
                 prefix: new HarmonyMethod(typeof(Arena), nameof(SettleWish)));
